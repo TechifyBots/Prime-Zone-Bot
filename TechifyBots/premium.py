@@ -1,4 +1,4 @@
-import pytz
+from zoneinfo import ZoneInfo
 from pyrogram import Client, filters, enums
 from Database.userdb import udb
 from Database.maindb import mdb
@@ -18,7 +18,6 @@ async def my_plan(client, message):
     FREE_LIMIT = global_limits["free_limit"]
     user_id = message.from_user.id
     user = await mdb.get_user(user_id)
-    user = await mdb.get_user(user_id)
     plan = user.get("plan", "free")
     daily_count = user.get("daily_count", 0)
     daily_limit = user.get("daily_limit", FREE_LIMIT)
@@ -33,9 +32,9 @@ async def my_plan(client, message):
 **Total Remaining: {daily_limit - daily_count}**\n"""
 
     if plan == "prime" and prime_expiry:
-        IST = pytz.timezone('Asia/Kolkata')
-        if prime_expiry and prime_expiry.tzinfo is None:
-            prime_expiry = prime_expiry.astimezone(IST)
+        IST = ZoneInfo("Asia/Kolkata")
+        if prime_expiry.tzinfo is None:
+            prime_expiry = prime_expiry.replace(tzinfo=IST)
         status_text += f"\n**Expire Time: {prime_expiry.strftime('%I:%M %p IST')}**"
         status_text += f"\n**Expire Date: {prime_expiry.strftime('%d/%m/%Y')}**"
     if daily_count >= daily_limit and plan == "free":
