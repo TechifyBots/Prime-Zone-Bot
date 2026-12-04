@@ -2,8 +2,6 @@ from typing import Any
 from config import MONGO_URI
 from motor import motor_asyncio
 from bson import ObjectId
-import pytz
-IST = pytz.timezone("Asia/Kolkata")
 client: motor_asyncio.AsyncIOMotorClient[Any] = motor_asyncio.AsyncIOMotorClient(MONGO_URI)
 MT = client["Adultbot"]
 
@@ -11,6 +9,7 @@ class dypixx:
     def __init__(self):
         self.users = MT["users"]
         self.banned_users = MT["banned_users"]
+        self.promos = MT["promos"]
         self.cache : dict[int, dict[str, Any]] = {}
 
     async def addUser(self, user_id: int, name: str) -> dict[str, Any] | None:
