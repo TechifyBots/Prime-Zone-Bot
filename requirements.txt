@@ -1,7 +1,6 @@
 kurigram
 tgcrypto
 dnspython
-pytz
 motor
 aiohttp
 requests
