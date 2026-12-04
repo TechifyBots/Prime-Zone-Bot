@@ -3,7 +3,7 @@ import time
 import asyncio
 import aiohttp
 from datetime import datetime
-from pytz import timezone
+from zoneinfo import ZoneInfo
 from pyrogram import Client
 from aiohttp import web
 from config import API_ID, API_HASH, BOT_TOKEN, ADMIN_ID, LOG_CHANNEL, PING_URL
@@ -65,7 +65,7 @@ class Bot(Client):
                 print(f"Error sending message to admin: {e}")
         if LOG_CHANNEL:
             try:
-                now = datetime.now(timezone("Asia/Kolkata"))
+                now = datetime.now(ZoneInfo("Asia/Kolkata"))
                 msg = (
                     f"**{me.mention} is restarted!**\n\n"
                     f"📅 Date : `{now.strftime('%d %B, %Y')}`\n"
