@@ -4,12 +4,12 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from pyrogram import Client, filters, StopPropagation, enums
 from pyrogram.types import Message, InlineKeyboardButton, InlineKeyboardMarkup, ChatJoinRequest, ChatMemberUpdated
 from pyrogram.errors import UserNotParticipant, ChatAdminRequired
-from config import AUTH_CHANNELS, AUTH_REQ_CHANNELS, ADMIN_ID, MONGO_URI, IS_FSUB, FSUB_EXPIRE
+from config import AUTH_CHANNELS, AUTH_REQ_CHANNELS, ADMIN, DB_URI, DB_NAME, IS_FSUB, FSUB_EXPIRE
 
 class TechifyBots:
     def __init__(self):
-        client = AsyncIOMotorClient(MONGO_URI)
-        db = client[techifybots]
+        client = AsyncIOMotorClient(DB_URI)
+        db = client[DB_NAME]
         self.join_requests = db["join_requests"]
         self.fsub_cache = db["fsub_cache"]
 
@@ -62,7 +62,8 @@ async def auto_delete_fsub_and_start(client: Client, user_id: int):
     user = await client.get_users(user_id)
     bot_user = await client.get_me()
     try:
-        await client.send_message(user_id, f"**{user.mention},\n\nʏᴏᴜ ʜᴀᴠᴇ ᴊᴏɪɴᴇᴅ ᴀʟʟ ʀᴇǫᴜɪʀᴇᴅ ᴄʜᴀɴɴᴇʟs.\n\nᴄʟɪᴄᴋ ᴛʜᴇ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ᴄᴏɴᴛɪɴᴜᴇ**", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("▶️ 𝖲𝗍𝖺𝗋𝗍", url=f"https://telegram.me/{bot_user.username}?start=start", style=enums.ButtonStyle.PRIMARY)]]))
+        await client.send_message(user_id, f"{user.mention},\n\n𝖸𝗈𝗎 𝗁𝖺𝗏𝖾 𝗃𝗈𝗂𝗇𝖾𝖽 𝖺𝗅𝗅 𝗋𝖾𝗊𝗎𝗂𝗋𝖾𝖽 𝖼𝗁𝖺𝗇𝗇𝖾𝗅𝗌.\n\n𝖢𝗅𝗂𝖼𝗄 𝗍𝗁𝖾 𝖻𝗎𝗍𝗍𝗈𝗇 𝖻𝖾𝗅𝗈𝗐 𝗍𝗈 𝖼𝗈𝗇𝗍𝗂𝗇𝗎𝖾",
+                                  reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("▶️ 𝖲𝗍𝖺𝗋𝗍", url=f"https://telegram.me/{bot_user.username}?start=start", style=enums.ButtonStyle.PRIMARY)]]))
     except Exception as e:
         logging.error(f"Failed to send start link to {user_id}: {e}")
 
@@ -79,10 +80,10 @@ async def check_normal_join(client: Client, message: ChatMemberUpdated):
     if message.from_user and message.new_chat_member and message.new_chat_member.status in [enums.ChatMemberStatus.MEMBER, enums.ChatMemberStatus.ADMINISTRATOR, enums.ChatMemberStatus.OWNER]:
         await auto_delete_fsub_and_start(client, message.from_user.id)
 
-@Client.on_message(filters.command("delreq") & filters.private & filters.user(ADMIN_ID))
+@Client.on_message(filters.command("delreq") & filters.private & filters.user(ADMIN))
 async def del_requests(client: Client, message: Message):
     await tb.del_join_req()
-    await message.reply("**⚙ Successfully join request cache deleted.**")
+    await message.reply("𝖲𝗎𝖼𝖼𝖾𝗌𝗌𝖿𝗎𝗅𝗅𝗒 𝗃𝗈𝗂𝗇 𝗋𝖾𝗊𝗎𝖾𝗌𝗍 𝖼𝖺𝖼𝗁𝖾 𝖽𝖾𝗅𝖾𝗍𝖾𝖽.")
 
 async def is_subscribed(bot: Client, user_id: int):
     missing = []
@@ -120,7 +121,7 @@ async def is_req_subscribed(bot: Client, user_id: int):
 
 async def get_fsub(bot: Client, message: Message) -> bool:
     user_id = message.from_user.id
-    if user_id == ADMIN_ID:
+    if user_id == ADMIN:
         return True
     old_msg_id = await tb.get_fsub_msg(user_id)
     if old_msg_id:
@@ -146,11 +147,12 @@ async def get_fsub(bot: Client, message: Message) -> bool:
                 row.append(InlineKeyboardButton(f"{i + j + 1}. {title}", url=link))
         buttons.append(row)
     buttons.append([InlineKeyboardButton("🔄 𝖳𝗋𝗒 𝖠𝗀𝖺𝗂𝗇", url=f"https://telegram.me/{bot_user.username}?start=start", style=enums.ButtonStyle.PRIMARY)])
-    msg = await message.reply(f"<blockquote>**🔒 𝖠𝖼𝖼𝖾𝗌𝗌 𝖱𝖾𝗌𝗍𝗋𝗂𝖼𝗍𝖾𝖽!**</blockquote>\n\n{message.from_user.mention}, 𝖳𝗈 𝖴𝗌𝖾 𝖳𝗁𝗂𝗌 𝖡𝗈𝗍, 𝖸𝗈𝗎 𝖭𝖾𝖾𝖽 𝖳𝗈 𝖩𝗈𝗂𝗇 𝖠𝖫𝖫 𝖱𝖾𝗊𝗎𝗂𝗋𝖾𝖽 𝖢𝗁𝖺𝗇𝗇𝖾𝗅𝗌.\n\n𝖱𝖾𝗊𝗎𝗂𝗋𝖾𝖽 𝖢𝗁𝖺𝗇𝗇𝖾𝗅𝗌 ({len(missing)})\n\n𝖠𝖿𝗍𝖾𝗋 𝖩𝗈𝗂𝗇𝗂𝗇𝗀, 𝖢𝗅𝗂𝖼𝗄 **“𝖳𝗋𝗒 𝖠𝗀𝖺𝗂𝗇”** 𝖡𝖾𝗅𝗈𝗐.", reply_markup=InlineKeyboardMarkup(buttons))
+    msg = await message.reply(f"<blockquote>🔒 𝗔𝗰𝗰𝗲𝘀𝘀 𝗥𝗲𝘀𝘁𝗿𝗶𝗰𝘁𝗲𝗱!</blockquote>\n\n{message.from_user.mention}, 𝖳𝗈 𝖴𝗌𝖾 𝖳𝗁𝗂𝗌 𝖡𝗈𝗍, 𝖸𝗈𝗎 𝖭𝖾𝖾𝖽 𝖳𝗈 𝖩𝗈𝗂𝗇 𝖠𝖫𝖫 𝖱𝖾𝗊𝗎𝗂𝗋𝖾𝖽 𝖢𝗁𝖺𝗇𝗇𝖾𝗅𝗌.\n\n𝖱𝖾𝗊𝗎𝗂𝗋𝖾𝖽 𝖢𝗁𝖺𝗇𝗇𝖾𝗅𝗌 ({len(missing)})\n\n𝖠𝖿𝗍𝖾𝗋 𝖩𝗈𝗂𝗇𝗂𝗇𝗀, 𝖢𝗅𝗂𝖼𝗄 **“𝖳𝗋𝗒 𝖠𝗀𝖺𝗂𝗇”** 𝖡𝖾𝗅𝗈𝗐.",
+                              reply_markup=InlineKeyboardMarkup(buttons))
     await tb.save_fsub_msg(user_id, msg.id)
     return False
 
-@Client.on_message(filters.private & ~filters.user(ADMIN_ID) & ~filters.bot & ~filters.service & ~filters.me, group=-10)
+@Client.on_message(filters.private & ~filters.user(ADMIN) & ~filters.bot & ~filters.service & ~filters.me, group=-10)
 async def global_fsub_checker(client: Client, message: Message):
     if not IS_FSUB:
         return
